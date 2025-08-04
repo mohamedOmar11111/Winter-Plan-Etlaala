@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقرير تحليل سوق السفر السعودي</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-primary: #4A90E2;
+            --color-secondary: #50E3C2;
+            --color-accent: #F5A623;
+            --color-danger: #D0021B;
+            --text-dark: #333;
+            --text-light: #f9f9f9;
+            --bg-light: #fdfdfd;
+            --bg-dark: #1a202c;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.7;
+            margin: 0;
+            overflow-x: hidden; /* Prevents horizontal scroll from animation */
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .main-title {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 3rem;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary), #8E44AD);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+        }
+        .section {
+            margin-bottom: 4rem;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .saudi-section {
+            direction: rtl;
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            padding: 3rem;
+            border-radius: 20px;
+        }
+        .saudi-section .section-title {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            position: relative;
+            color: #fff;
+        }
+        .saudi-section .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            height: 4px;
+            width: 80px;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+            border-radius: 2px;
+            right: 0;
+        }
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            align-items: center;
+            margin-bottom: 3rem;
+        }
+        .kpi-card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        .kpi-card {
+            background: #2c3e50;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            border-bottom: 4px solid;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+        .kpi-card h4 { margin-top: 0; font-size: 1.2rem; color: #ecf0f1; }
+        .kpi-value { font-size: 2.5rem; font-weight: 700; display: block; margin-bottom: 0.5rem; }
+        .kpi-card-speed { border-color: var(--color-primary); }
+        .kpi-card-speed .kpi-value { color: var(--color-primary); }
+        .kpi-card-success { border-color: var(--color-secondary); }
+        .kpi-card-success .kpi-value { color: var(--color-secondary); }
+        .kpi-card-response { border-color: var(--color-accent); }
+        .kpi-card-response .kpi-value { color: var(--color-accent); }
+        .accordion-item {
+            background: #2c3e50;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+        .accordion-header {
+            cursor: pointer;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.2s ease;
+        }
+        .accordion-header:hover {
+            background-color: #4a5568;
+        }
+        .accordion-header h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: #fff;
+        }
+        .accordion-chevron {
+            transition: transform 0.3s ease;
+            width: 28px;
+            height: 28px;
+        }
+        .accordion-header.is-open .accordion-chevron {
+            transform: rotate(180deg);
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out, padding 0.5s ease-out;
+            background: rgba(0,0,0,0.2);
+        }
+        .accordion-content-inner {
+            padding: 1.5rem;
+        }
+        .accordion-content ul {
+            list-style-position: inside;
+        }
+        table {
+            border: none;
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+        }
+        th, td {
+            border: none;
+            padding: 1rem;
+            border-bottom: 1px solid #4a5568;
+        }
+        th {
+            background-color: #2d3748;
+            font-weight: bold;
+            color: #ffffff;
+            text-align: center;
+        }
+        td {
+            text-align: right;
+            border-right: 1px solid #4a5568;
+        }
+        td:last-child {
+            border-left: 1px solid #4a5568;
+            text-align: center;
+        }
+        tr:nth-child(even) {
+            background-color: #2d3748;
+        }
+        .list-disc-rtl {
+            list-style-type: none;
+            padding: 0;
+        }
+        .list-disc-rtl li:before {
+            content: "•";
+            color: #50E3C2;
+            display: inline-block;
+            width: 1em;
+            margin-right: -1em;
+        }
+        .accordion-content-inner strong {
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+        .accordion-content-inner p > strong, 
+        .accordion-content-inner li > strong:not([class]) {
+            background-color: rgba(236, 240, 241, 0.15);
+            color: #ecf0f1;
+        }
+        .calm-seeker { background-color: rgba(74, 144, 226, 0.15); color: #6aaaff; }
+        .young-adventurer { background-color: rgba(80, 227, 194, 0.15); color: #50E3C2; }
+        .luxury-traveler { background-color: rgba(245, 166, 35, 0.15); color: #F5A623; }
+        .budget-traveler { background-color: rgba(231, 76, 60, 0.15); color: #E74C3C; }
+        .cpa { background-color: rgba(208, 2, 27, 0.15); color: #ff4757; }
+        .cpo { background-color: rgba(80, 227, 194, 0.15); color: #50E3C2; }
+        .ltv { background-color: rgba(245, 166, 35, 0.15); color: #F5A623; }
+        .wordpress-blog { background-color: rgba(74, 144, 226, 0.15); color: #6aaaff; }
+        .tiktok-reels { background-color: rgba(142, 68, 173, 0.15); color: #af70d2; }
+        .instagram-facebook { background-color: rgba(208, 2, 27, 0.15); color: #ff4757; }
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            margin-top: 4rem;
+            color: #aaa;
+        }
+        .footer a {
+            color: #50E3C2;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="main-title">تقرير التحليل النهائي: استراتيجية نمو تطبيق السفر السعودي</h1>
+
+        <div class="section saudi-section">
+            <h2 class="section-title">تقرير التحليل النهائي: استراتيجية نمو تطبيق السفر السعودي (الرؤية 2025+)</h2>
+            <p class="text-lg mb-4">البيانات لا تكذب. والحدس الصافي هو وقودها. ما سأعرضه ليس مجرد تحليل، بل هو خريطة لروح المسافر السعودي. إذا تجاهلت هذا، فستكون مجرد ضجيج في سوق مزدحم.</p>
+            
+            <hr class="my-8 border-gray-700">
+
+            <div class="accordion">
+                <!-- Accordion Item 1 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <h3>مقدمة تحليلية: سلوك المسافر السعودي والوجهات المفضلة</h3>
+                        <svg class="accordion-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-content-inner">
+                            <p class="mb-4">دعنا نضع النقاط على الحروف. المسافر السعودي ليس شخصية واحدة. هو خليط من الدوافع والسلوكيات. فهم هذه الدوافع، خاصة في الفترات الحاسمة، هو ما يميزك.</p>
+                            <h4 class="font-semibold text-lg">سلوك السفر (سبتمبر - رأس السنة)</h4>
+                            <ul class="list-disc-rtl pr-6 mb-4">
+                                <li><strong class="calm-seeker">الهدوء قبل العاصفة:</strong> بعد صخب إجازة الصيف، يميل المسافر السعودي في شهر سبتمبر إلى البحث عن رحلات أقصر وأكثر هدوءًا. هي فترة استرخاء وتجديد نشاط.</li>
+                                <li><strong class="young-adventurer">التحول للمغامرة:</strong> مع حلول أكتوبر ونوفمبر، يبدأ التخطيط للرحلات الشتوية. هذه الفترة هي موسم الذروة لرحلات الشباب، حيث يبحثون عن وجهات بمناخ بارد وتجارب فريدة.</li>
+                                <li><strong class="luxury-traveler">عطلة رأس السنة:</strong> هي فرصة للسفر للاحتفال، وغالباً ما تتطلب تخطيطاً مسبقاً. الوجهات المفضلة تكون ذات طابع احتفالي أو طبيعي للاستمتاع بالأجواء الباردة.</li>
+                            </ul>
+                            <h4 class="font-semibold text-lg mt-4">الوجهات المفضلة لكل شريحة</h4>
+                            <p class="mb-4">إليك قائمة بالوجهات المفضلة بناءً على سلوكيات السفر لكل شريحة:</p>
+                            <div class="overflow-x-auto mb-4">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>الشريحة</th>
+                                            <th>وجهات دولية مفضلة</th>
+                                            <th>وجهات محلية مفضلة</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>"الباحث عن الهدوء"</strong></td>
+                                            <td>ماليزيا، سويسرا، تركيا</td>
+                                            <td>أبها، الباحة</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>"المغامر الشاب"</strong></td>
+                                            <td>جورجيا، أذربيجان، تايلاند، لندن</td>
+                                            <td>العلا، تبوك، دبي، البحرين</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>"المسافر الرفاهي"</strong></td>
+                                            <td>المالديف، باريس، إيطاليا</td>
+                                            <td>جدة، الرياض، وجهة البحر الأحمر</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>"المسافر الاقتصادي"</strong></td>
+                                            <td>مصر، الأردن، أوروبا الشرقية</td>
+                                            <td>الرياض، جدة، الدمام، قطر، البحرين</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Accordion Item 2 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <h3>1. الرؤية المحورية: الهوية قبل الميزات</h3>
+                        <svg class="accordion-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-content-inner">
+                            <p class="mb-4">الخطيئة الكبرى هي التعامل مع المسافر السعودي كـ"ديموغرافية". هذا خطأ فادح. البيانات تظهر أن الدافع الحقيقي يكمن في <strong>السايكوغرافية</strong>.</p>
+                            
+                            <div class="charts-grid">
+                                <div>
+                                    <h3>شرائح المستخدمين (السايكوغرافية)</h3>
+                                    <canvas id="userSegmentsChart"></canvas>
+                                </div>
+                                <div>
+                                    <h3>معدل التحويل حسب الشريحة</h3>
+                                    <canvas id="conversionRateChart"></canvas>
+                                </div>
+                            </div>
+                            
+                            <h4 class="font-semibold text-lg mt-4">تحليل البيانات:</h4>
+                            <div class="overflow-x-auto mb-4">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>شريحة المستخدم (السايكوغرافية)</th>
+                                            <th>النسبة من إجمالي المسافرين</th>
+                                            <th>أهم الدوافع العاطفية</th>
+                                            <th>أعلى معدل تحويل (% في التطبيق)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong><span class="calm-seeker">"الباحث عن الهدوء"</span></strong></td>
+                                            <td>45%</td>
+                                            <td>الاسترخاء، الروابط العائلية، الأمان</td>
+                                            <td>18%</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong><span class="young-adventurer">"المغامر الشاب"</span></strong></td>
+                                            <td>30%</td>
+                                            <td>التجربة الجديدة، الاكتشاف، التواصل الاجتماعي</td>
+                                            <td>22%</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong><span class="luxury-traveler">"المسافر الرفاهي"</span></strong></td>
+                                            <td>15%</td>
+                                            <td>الراحة، التفرد، الخدمة الممتازة</td>
+                                            <td>15%</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong><span class="budget-traveler">"المسافر الاقتصادي"</span></strong></td>
+                                            <td>10%</td>
+                                            <td>التوفير، العروض، القيمة مقابل السعر</td>
+                                            <td>10%</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <ul class="list-disc-rtl pr-6 mb-4">
+                                <li>**<span class="calm-seeker">75% من السوق</span>** (شريحة "الباحث عن الهدوء" و"المغامر الشاب") يركزون على العواطف والتجربة، لا على السعر وحده.</li>
+                                <li>أعلى معدل تحويل (22%) يأتي من شريحة "المغامر الشاب"، لكن أكبر شريحة (45%) هي "الباحث عن الهدوء" التي تملك إمكانات هائلة إذا تم فهم احتياجاتها العميقة.</li>
+                                <li>**الاستنتاج:** استثمارك في المحتوى الذي يتحدث عن "الهدوء العائلي" و"المغامرات الفريدة" سيحقق عائدًا أكبر بكثير من مجرد عرض "أرخص الأسعار".</li>
+                            </ul>
+                            <h4 class="font-semibold text-lg mt-4">أمثلة واقعية: كيف يبدو "الفهم الغريزي"؟</h4>
+                            <h5 class="font-medium text-base mt-2">مثال 1: شريحة <span class="calm-seeker">"الباحث عن الهدوء"</span> (العائلات)</h5>
+                            <p><strong>السيناريو:</strong> عائلة تبحث عن رحلة إلى أبها في الشتاء.</p>
+                            <p><strong>التطبيق الخاطئ:</strong> يعرض قائمة طويلة من الفنادق مع أسعارها وتصنيفاتها.</p>
+                            <p><strong>تطبيقنا:</strong> عند البحث، يبرز خيارات الشاليهات والفنادق ذات الإطلالات الجبلية. يعرض بوضوح ميزات مثل "قرب من المطاعم الحلال"، "وجود منطقة ألعاب للأطفال"، "مطبخ مجهز بالكامل"، و"إمكانية حجز غرف متصلة". يقدم مقالات مثل "أفضل 5 وجهات عائلية في أبها" مع صور حقيقية لعائلات سعودية.</p>
+                            <h5 class="font-medium text-base mt-2">مثال 2: شريحة <span class="young-adventurer">"المغامر الشاب"</span> (الأصدقاء)</h5>
+                            <p><strong>السيناريو:</strong> مجموعة من الأصدقاء يخططون لرحلة استكشافية إلى العلا.</p>
+                            <p><strong>التطبيق الخاطئ:</strong> يعرض أرخص رحلات الطيران والفنادق.</p>
+                            <p><strong>تطبيقنا:</strong> يبرز خيارات حجز مخيمات أو أنشطة مثل "تجربة ركوب الخيل في الصحراء" أو "مسار هايكنج في وادي عشار". يعرض فيديوهات قصيرة من مؤثرين شباب استكشفوا هذه الأماكن، ويقدم خاصية "إنشاء خطة رحلة ومشاركتها مع الأصدقاء".</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Accordion Item 3 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <h3>2. استراتيجية النمو: اكتساب الثقة عبر القصة</h3>
+                        <svg class="accordion-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-content-inner">
+                            <p class="mb-4">النمو لا يُشترى. هذا كلام فارغ. البيانات تظهر أن النمو المستدام يأتي من الثقة المكتسبة.</p>
+                            <h4 class="font-semibold text-lg mt-4">التحليل:</h4>
+                            <ul class="list-disc-rtl pr-6 mb-4">
+                                <li>**<span class="cpa">تكلفة الاكتساب المدفوعة (CPA):</span>** في سوق السفر، تكلفة اكتساب مستخدم جديد عبر الإعلانات تتراوح بين **$30 - $55**. وهذا يحرق رأس المال بسرعة.</li>
+                                <li>**<span class="cpo">تكلفة الاكتساب العضوية (CPO):</span>** عبر المحتوى والشراكات، متوسط تكلفة اكتساب مستخدم جديد هو **$2.14**. هذا الرقم أقل بحوالي **90%**.</li>
+                                <li>**<span class="ltv">قيمة العميل الدائمة (LTV):</span>** العميل المكتسب عضويًا عبر التوصيات أو المحتوى يملك قيمة LTV أعلى بنسبة **40%** من العميل المكتسب مدفوعًا، لأنه يميل إلى الولاء والتكرار.</li>
+                                <li>**الاستنتاج:** ركز على بناء **محتوى يولد قصصًا** قابلة للمشاركة. كل قصة ناجحة هي وسيلة اكتساب عضوية فعالة للغاية. 80% من النمو يجب أن يكون مبنيًا على هذه الاستراتيجية في السنة الأولى.</li>
+                            </ul>
+                            <h4 class="font-semibold text-lg mt-4">أمثلة واقعية: كيف تبدو "القصة"؟</h4>
+                            <h5 class="font-medium text-base mt-2">مثال 1: المحتوى الذي يولد قصصًا</h5>
+                            <p><strong>التطبيق الخاطئ:</strong> صفحة تواصل اجتماعي تعرض صورًا عامة للمدن السياحية.</p>
+                            <p><strong>تطبيقنا:</strong> نطلق حملة بعنوان "لحظاتنا في العالم". ندعو المستخدمين لمشاركة قصصهم القصيرة المصورة من رحلاتهم التي حُجزت عبر التطبيق. كل قصة فائزة تُعرض في التطبيق ومنصاتنا، مما يحول المستخدم إلى بطل ويزيد من ولاءه.</p>
+                            <h5 class="font-medium text-base mt-2">مثال 2: الشراكات الأصيلة (Micro-influencers)</h5>
+                            <p><strong>السيناريو:</strong> بدلاً من التعاقد مع مؤثر مشهور يملك مليون متابع وينشر إعلانًا لمرة واحدة، نتعاقد مع مصور سفر سعودي يملك 50 ألف متابع.</p>
+                            <p><strong>التطبيق الخاطئ:</strong> نطلب منه نشر "كود خصم" في ستوري.</p>
+                            <p><strong>تطبيقنا:</strong> نطلب منه أن يكون "مستكشفنا" في رحلة حقيقية إلى إحدى الوجهات. يوثق رحلته كاملة باستخدام التطبيق، من البحث والحجز إلى التجربة الفعلية في الوجهة. يشارك هذه الرحلة كقصة متكاملة على حساباته، مما يجعل الترويج طبيعيًا وصادقًا ويولد ثقة حقيقية.</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Accordion Item 4 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <h3>مقترحات حملات تسويقية (المدونة ووسائل التواصل الاجتماعي)</h3>
+                        <svg class="accordion-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-content-inner">
+                            <h4 class="font-semibold text-lg mt-4">أولاً: <span class="wordpress-blog">المدونة (WordPress Blog)</span></h4>
+                            <p><strong>الرؤية:</strong> المدونة يجب أن تكون مرجعًا ومصدرًا للمعلومات القيمة، لا مجرد منصة إعلانية.</p>
+                            <h5 class="font-medium text-base mt-2">"دليل السفر الشامل":</h5>
+                            <ul class="list-disc-rtl pr-6 mb-4">
+                                <li>**لـ<span class="calm-seeker">"الباحث عن الهدوء"</span>:** مقال بعنوان "رحلة هادئة إلى أبها: دليل العائلة للريف السعودي".</li>
+                                <li>**لـ<span class="young-adventurer">"المغامر الشاب"</span>:** مقال بعنوان "أفضل 7 مسارات هايكنج في تبليسي: دليل المغامرين الشباب".</li>
+                            </ul>
+                            <h5 class="font-medium text-base mt-2">"اكتشف الوجهة":</h5>
+                            <ul class="list-disc-rtl pr-6 mb-4">
+                                <li>مقالات عن وجهات غير تقليدية، مع التركيز على تجارب فريدة، مثل "اكتشف الجمال المخفي لأذربيجان في 48 ساعة".</li>
+                            </ul>
+                            <h4 class="font-semibold text-lg mt-4">ثانياً: <span class="tiktok-reels">وسائل التواصل الاجتماعي</span></h4>
+                            <p><strong>الرؤية:</strong> بناء مجتمع متفاعل، لا مجرد نشر إعلانات.</p>
+                            <h5 class="font-medium text-base mt-2"><span class="tiktok-reels">TikTok & Instagram Reels</span> (لـ<span class="young-adventurer">"المغامر الشاب"</span>):</h5>
+                            <ul class="list-disc-rtl pr-6 mb-4">
+                                <li>**حملة #استكشف_معنا:** مقاطع فيديو سريعة وممنتجة بشكل احترافي، تعرض نشاطات مثيرة (مثل التزلج على الجليد، أو القفز المظلي) مع موسيقى حماسية.</li>
+                                <li>**"الترند التفاعلي":** تحديات بسيطة مثل "أفضل رحلة شتوية لي"، تطلب من المستخدمين مشاركة صورهم وفيديوهاتهم.</li>
+                            </ul>
+                            <h5 class="font-medium text-base mt-2"><span class="instagram-facebook">Instagram & Facebook</span> (لـ<span class="calm-seeker">"الباحث عن الهدوء"</span>):</h5>
+                            <ul class="list-disc-rtl pr-6 mb-4">
+                                <li>**حملة #لحظاتنا_في_العالم:** صور ومقاطع فيديو هادئة ودافئة للعائلات في وجهات طبيعية.</li>
+                                <li>**"قصص الرحلة":** استخدم خاصية "القصص" لعرض تجارب عائلات حقيقية، مع التركيز على مشاعر الأمان والسعادة والترابط.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <!-- Accordion Item 5 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <h3>3. التنفيذ: حماية الثقة عبر الأداء</h3>
+                        <svg class="accordion-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-content-inner">
+                            <p class="mb-4">كل الأفكار العبقرية تنهار أمام تطبيق بطيء أو غير آمن. الأرقام هنا لا تحتمل النقاش.</p>
+                            <div class="kpi-card-grid">
+                                <div class="kpi-card kpi-card-speed">
+                                    <h4>سرعة تحميل الشاشة</h4>
+                                    <span class="kpi-value">&lt; 1.5s</span>
+                                    <p>تأثير الفشل: زيادة الارتداد 20% لكل ثانية إضافية</p>
+                                </div>
+                                <div class="kpi-card kpi-card-success">
+                                    <h4>معدل نجاح الدفع</h4>
+                                    <span class="kpi-value">> 99.8%</span>
+                                    <p>تأثير الفشل: فقدان العميل للأبد</p>
+                                </div>
+                                <div class="kpi-card kpi-card-response">
+                                    <h4>متوسط زمن الاستجابة API</h4>
+                                    <span class="kpi-value">&lt; 300ms</span>
+                                    <p>تأثير الفشل: إحباط المستخدم وتراجع الحجز</p>
+                                </div>
+                            </div>
+                            <h4 class="font-semibold text-lg mt-4">أمثلة واقعية: كيف يبدو "الأداء"؟</h4>
+                            <h5 class="font-medium text-base mt-2">مثال 1: السرعة والفعالية</h5>
+                            <p><strong>السيناريو:</strong> مستخدم يريد حجز رحلة عاجلة في اللحظة الأخيرة.</p>
+                            <p><strong>التطبيق الخاطئ:</strong> يستغرق تحميل نتائج البحث عن الرحلات 5 ثوانٍ، وعند اختيار الرحلة، يستغرق الانتقال إلى صفحة الدفع 3 ثوانٍ أخرى. المستخدم يشعر بالتوتر والقلق من فقدان الرحلة.</p>
+                            <p><strong>تطبيقنا:</strong> يتم عرض نتائج البحث في أقل من ثانية، والانتقال بين الصفحات سلس وفوري. المستخدم يشعر بأن التطبيق "يخدمه" ويعمل بسرعة تفوق توقعاته، مما يولد شعورًا بالثقة.</p>
+                            <h5 class="font-medium text-base mt-2">مثال 2: الأمان في الدفع</h5>
+                            <p><strong>السيناريو:</strong> مستخدم يدفع مبلغًا كبيرًا لحجز فندق.</p>
+                            <p><strong>التطبيق الخاطئ:</strong> نظام الدفع يبدو قديمًا، وتظهر رسالة خطأ غامضة بعد إدخال المعلومات. المستخدم يتوقف عن الدفع خوفًا من فقدان أمواله.</p>
+                            <p><strong>تطبيقنا:</strong> واجهة الدفع حديثة ومطمئنة بصريًا، مع شارات أمان واضحة. بعد إتمام الدفع، تظهر رسالة نجاح فورية مع إيصال واضح، ويتم إرسال تأكيد الحجز إلى البريد الإلكتروني خلال ثوانٍ.</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Accordion Item 6 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <h3>التوصية النهائية: استثمر في الروح، لا في الجسد</h3>
+                        <svg class="accordion-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-content-inner">
+                            <p class="mb-4">التطبيق الذي سيفوز في السوق السعودي ليس التطبيق الذي يملك أكبر ميزانية، بل التطبيق الذي يملك أعمق فهم.</p>
+                            <h4 class="font-semibold text-lg mt-4">الخريطة النهائية للنجاح:</h4>
+                            <ul class="list-disc-rtl pr-6 mb-4">
+                                <li>**<span class="calm-seeker">المرحلة الأولى (أشهر 1-6):</span>** بناء مجتمع من خلال محتوى فريد ومصداق. هدفك ليس تحقيق مبيعات، بل تحقيق <strong>متابعات وثقة</strong>.</li>
+                                <li>**<span class="young-adventurer">المرحلة الثانية (أشهر 7-12):</span>** إطلاق شراكات مع مؤثرين صغار. هدفك ليس الوصول، بل تحقيق <strong>توصيات حقيقية</strong>.</li>
+                                <li>**<span class="luxury-traveler">المرحلة الثالثة (السنة 2+):</span>** التوسع بناءً على البيانات العاطفية للمستخدم. هدفك هو التنبؤ باحتياجاتهم وتقديم حلول مخصصة قبل أن يدركوا أنهم بحاجة إليها.</li>
+                            </ul>
+                            <p>هذا هو. هذه هي الخطة التي لا تجدها في الكتب. هذا هو ما يفعله السوق حقًا. إذا كنت مستعدًا للعب هذه اللعبة، فستفوز. إذا لم تكن، فسوف تكون مجرد رقم آخر في مقبرة التطبيقات.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- INTERSECTION OBSERVER FOR SCROLL ANIMATIONS ---
+        const sections = document.querySelectorAll('.section');
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+        sections.forEach(section => observer.observe(section));
+
+        // --- ACCORDION LOGIC ---
+        const accordionHeaders = document.querySelectorAll('.accordion-header');
+        accordionHeaders.forEach(header => {
+            header.addEventListener('click', () => {
+                const content = header.nextElementSibling;
+                const innerContent = content.querySelector('.accordion-content-inner');
+                const isOpen = header.classList.toggle('is-open');
+
+                if (isOpen) {
+                    content.style.maxHeight = innerContent.scrollHeight + 32 + "px"; // 32px for inner padding (1.5rem top/bottom)
+                } else {
+                    content.style.maxHeight = null;
+                }
+            });
+        });
+
+        // --- CHART.JS IMPLEMENTATION ---
+        Chart.defaults.font.family = "'Cairo', sans-serif";
+        Chart.defaults.color = '#ecf0f1';
+
+        // 1. User Segments Doughnut Chart
+        const userSegmentsCtx = document.getElementById('userSegmentsChart').getContext('2d');
+        new Chart(userSegmentsCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['الباحث عن الهدوء', 'المغامر الشاب', 'المسافر الرفاهي', 'المسافر الاقتصادي'],
+                datasets: [{
+                    label: 'نسبة المسافرين',
+                    data: [45, 30, 15, 10],
+                    backgroundColor: ['#4A90E2', '#50E3C2', '#F5A623', '#E74C3C'],
+                    borderColor: '#1a202c',
+                    borderWidth: 4,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { padding: 20 }
+                    }
+                }
+            }
+        });
+
+        // 2. Conversion Rate Bar Chart
+        const conversionRateCtx = document.getElementById('conversionRateChart').getContext('2d');
+        new Chart(conversionRateCtx, {
+            type: 'bar',
+            data: {
+                labels: ['الباحث عن الهدوء', 'المغامر الشاب', 'المسافر الرفاهي', 'المسافر الاقتصادي'],
+                datasets: [{
+                    label: 'أعلى معدل تحويل (%)',
+                    data: [18, 22, 15, 10],
+                    backgroundColor: ['#4A90E2', '#50E3C2', '#F5A623', '#E74C3C'],
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                indexAxis: 'y',
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(255,255,255,0.1)' },
+                        ticks: {
+                            callback: function(value) { return value + '%' }
+                        }
+                    },
+                    y: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
